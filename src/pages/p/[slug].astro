@@ -1,0 +1,40 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import pages from "../../../data/pages.json";
+
+const livePages = pages as Array<{
+  id: string;
+  slug: string;
+  title: string;
+  content: string;
+  url: string;
+  published: string;
+  updated: string;
+  author: string;
+  excerpt: string;
+}>;
+
+export function getStaticPaths() {
+  return livePages.map((page) => ({
+    params: { slug: page.slug },
+    props: { page }
+  }));
+}
+
+const { page } = Astro.props;
+const canonical = "p/" + encodeURIComponent(page.slug);
+---
+<BaseLayout title={page.title + " — Epitaph"} description={page.excerpt} canonical={canonical}>
+  <article class="page article-wrap">
+    <p class="eyebrow">এপিটাফ · Epitaph</p>
+    <h1 class="article-title">{page.title}</h1>
+    <p class="article-author">{page.author}</p>
+    <div class="article-content" set:html={page.content}></div>
+    <div class="article-after">
+      <div class="article-dates">
+        <p class="published-note">Originally published in this blog · {new Date(page.published).toLocaleDateString("en-IN", { year: "numeric", month: "long", day: "numeric" })}</p>
+        <p class="updated-note">Updated on {new Date(page.updated).toLocaleDateString("en-IN", { year: "numeric", month: "long", day: "numeric" })}</p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
