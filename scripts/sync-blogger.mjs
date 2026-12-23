@@ -90,3 +90,39 @@ const posts = items.map((p) => ({
 
 await fs.writeFile("data/posts.json", JSON.stringify(posts, null, 2) + "\n", "utf8");
 console.log("Synced " + posts.length + " Blogger posts from " + blogUrl);
+
+// Blogger Pages are separate from Posts in the Blogger API. Sync live pages too.
+const pagesBase = api + "/blogs/" + blogId + "/pages";
+const pageParams = new URLSearchParams({
+  key: apiKey,
+  fetchBodies: "true",
+  maxResults: "100",
+  status: "LIVE"
+});
+const pages = [];
+let pagesPageToken = "";
+
+do {
+  const currentParams = new URLSearchParams(pageParams);
+  if (pagesPageToken) currentParams.set("pageToken", pagesPageToken);
+  const response = await fetch(pagesBase + "?" + currentParams);
+  if (!response.ok) throw new Error("Blogger Pages API failed: " + response.status + " " + await response.text());
+  const json = await response.json();
+  pages.push(...(json.items ?? []));
+  pagesPageToken = json.nextPageToken ?? "";
+} while (pagesPageToken);
+
+const syncedPages = pages.map((page) => ({
+  id: page.id,
+  slug: getSlug(page.url ?? "", page.id),
+  title: page.title ?? "Untitled",
+  content: page.content ?? "",
+  url: page.url ?? "",
+  published: page.published ?? page.updated ?? new Date().toISOString(),
+  updated: page.updated ?? page.published ?? new Date().toISOString(),
+  author: page.author?.displayName ?? "Prankrishna Borgohain",
+  excerpt: excerpt(page.content ?? "")
+}));
+
+await fs.writeFile("data/pages.json", JSON.stringify(syncedPages, null, 2) + "\\n", "utf8");
+console.log("Synced " + syncedPages.length + " Blogger Pages from " + blogUrl);
