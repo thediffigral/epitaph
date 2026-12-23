@@ -2,7 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import pages from "../../../data/pages.json";
 
-const livePages = pages as Array<{
+type BloggerPage = {
   id: string;
   slug: string;
   title: string;
@@ -12,10 +12,10 @@ const livePages = pages as Array<{
   updated: string;
   author: string;
   excerpt: string;
-}>;
+};
 
 export function getStaticPaths() {
-  return livePages.map((page) => ({
+  return (pages as BloggerPage[]).map((page) => ({
     params: { slug: page.slug },
     props: { page }
   }));
