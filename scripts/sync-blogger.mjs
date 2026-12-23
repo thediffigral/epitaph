@@ -124,5 +124,5 @@ const syncedPages = pages.map((page) => ({
   excerpt: excerpt(page.content ?? "")
 }));
 
-await fs.writeFile("data/pages.json", JSON.stringify(syncedPages, null, 2) + "\\n", "utf8");
+await fs.writeFile("data/pages.json", JSON.stringify(syncedPages, null, 2) + "\n", "utf8");
 console.log("Synced " + syncedPages.length + " Blogger Pages from " + blogUrl);
